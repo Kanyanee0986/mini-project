@@ -1,0 +1,36 @@
+package Lib;
+
+import java.util.ArrayList;
+
+import Lib.DiscountStrategy.DiscountStrategy;
+
+public class PricingService {
+    ArrayList<String> sku;
+    ArrayList<DiscountStrategy>discountStrategies;
+
+    public PricingService(){
+        sku = new ArrayList<>();
+        discountStrategies = new  ArrayList<>();
+    }
+
+    //เพิ่มทะเบียนโปรโมชั่นสำหรับรหัสสินค้า
+    public void addStrategy(String productId,DiscountStrategy strategy){
+
+        if(!sku.contains(productId)) {
+            sku.add(productId);
+            discountStrategies.add(strategy);
+        }
+    }
+    //คำนวณราคาสินค้าโดยใช้กลยุทธ์ที่ลงทะเบียนไว้
+    public double calculateItemPrice(CartItem item) {
+        int index  =  sku.indexOf(item.getProduct().getProductId());
+        if (index != -1) {
+            DiscountStrategy strategy = discountStrategies.get(index);
+            return strategy.calculateItemPrice(item);
+        } else {
+            //ถ้าไม่มีโปรโมชั่นสำหรับสินค้านั้นๆ ให้คืนราคาปกติ
+            return item.getProduct().getPrice() * item.getQuantity();
+        }
+    }
+}
+
